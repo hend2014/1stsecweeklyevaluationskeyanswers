@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASPIRE English — Elite Assessment Term 2</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #020617;
+            --surface: #0f172a;
+            --card-bg: #1e293b;
+            --accent: #6366f1;
+            --gold: #f59e0b;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --correct: #10b981;
+            --wrong: #ef4444;
+            --radius: 20px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; }
+
+        /* HERO SECTION */
+        .hero { 
+            background: linear-gradient(rgba(2, 6, 23, 0.85), rgba(2, 6, 23, 0.95)), 
+                        url('https://images.unsplash.com/photo-1503676260728-1c00da096a0b?auto=format&fit=crop&q=80&w=1200');
+            background-size: cover; background-position: center;
+            padding: 100px 24px 60px; text-align: center; border-bottom: 3px solid var(--gold);
+        }
+        .hero-badge { display: inline-block; background: rgba(245, 158, 11, 0.15); border: 1px solid var(--gold); padding: 6px 16px; border-radius: 100px; font-size: 0.8rem; font-weight: 700; color: var(--gold); margin-bottom: 20px; text-transform: uppercase; letter-spacing: 2px; }
+        .hero h1 { font-family: 'Playfair Display', serif; font-size: 4rem; color: var(--gold); margin-bottom: 15px; letter-spacing: -1px; }
+        .hero p { font-size: 1.2rem; color: var(--muted); max-width: 800px; margin: 0 auto; }
+
+        /* PROGRESS TRACKER */
+        .progress-sticky { 
+            position: sticky; top: 0; z-index: 1000; background: rgba(2, 6, 23, 0.98);
+            backdrop-filter: blur(12px); padding: 18px 0; border-bottom: 1px solid var(--card-bg);
+        }
+        .progress-container { max-width: 1000px; margin: 0 auto; padding: 0 20px; }
+        .bar-info { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.85rem; font-weight: 700; color: var(--gold); text-transform: uppercase; }
+        .bar-outer { height: 10px; background: #334155; border-radius: 20px; overflow: hidden; }
+        .bar-inner { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--gold)); transition: 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        .container { max-width: 1000px; margin: 50px auto; padding: 0 20px; }
+
+        /* SECTION HEADERS */
+        .section-break { 
+            display: flex; align-items: center; gap: 20px; margin: 80px 0 40px; 
+            font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--gold);
+        }
+        .section-break::after { content: ""; flex: 1; height: 2px; background: linear-gradient(90deg, var(--gold), transparent); }
+
+        /* CARDS */
+        .card { background: var(--surface); border-radius: var(--radius); border: 1px solid var(--card-bg); margin-bottom: 50px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); overflow: hidden; }
+        .card-header { padding: 25px 35px; background: rgba(99, 102, 241, 0.08); border-bottom: 1px solid var(--card-bg); font-weight: 700; color: var(--accent); font-size: 1.1rem; text-transform: uppercase; display: flex; align-items: center; justify-content: space-between; }
+        .card-body { padding: 40px; }
+
+        /* PASSAGES */
+        .passage-box { background: #0f172a; padding: 30px; border-radius: 18px; border-right: 6px solid var(--gold); margin-bottom: 40px; line-height: 1.9; color: #cbd5e1; font-style: italic; position: relative; }
+        .passage-box::before { content: 'Reading Passage'; position: absolute; top: -12px; left: 20px; background: var(--gold); color: var(--bg); padding: 2px 12px; font-size: 0.75rem; font-weight: 800; border-radius: 4px; text-transform: uppercase; }
+
+        /* QUESTIONS */
+        .question-box { margin-bottom: 40px; padding: 25px; border-radius: 18px; background: var(--card-bg); border: 1px solid #334155; }
+        .q-text { font-size: 1.15rem; margin-bottom: 20px; font-weight: 500; color: var(--text); display: flex; gap: 12px; }
+        .q-num { color: var(--gold); font-weight: 800; font-family: 'Playfair Display', serif; }
+        
+        /* MCQ OPTIONS */
+        .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; }
+        .option { 
+            padding: 16px 20px; background: var(--surface); border: 2px solid #334155; 
+            border-radius: 12px; cursor: pointer; transition: 0.25s; display: flex; align-items: center; gap: 12px;
+            font-size: 1rem; color: #e2e8f0;
+        }
+        .option:hover { border-color: var(--accent); background: #2d3748; transform: translateX(5px); }
+        .option input { accent-color: var(--gold); width: 20px; height: 20px; }
+
+        /* FEEDBACK STATES */
+        .correct { background: #064e3b !important; border-color: var(--correct) !important; color: #d1fae5 !important; }
+        .wrong { background: #7f1d1d !important; border-color: var(--wrong) !important; color: #fee2e2 !important; }
+        
+        .reveal-box { display: none; margin-top: 20px; padding: 18px; border-radius: 12px; background: #1e1b4b; border-left: 5px solid var(--gold); font-size: 1rem; color: #c7d2fe; animation: slideIn 0.3s ease; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* BUTTONS */
+        .btn { padding: 14px 32px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; transition: 0.3s; font-size: 0.95rem; margin-top: 20px; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-gold { background: var(--gold); color: #020617; }
+        .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(245, 158, 11, 0.4); }
+        .btn-outline { background: transparent; border: 2px solid var(--gold); color: var(--gold); }
+        .btn-outline:hover { background: var(--gold); color: var(--bg); }
+
+        /* INPUTS */
+        .text-input { width: 100%; padding: 16px; background: var(--bg); border: 2px solid #334155; border-radius: 12px; color: white; font-size: 1.05rem; outline: none; transition: 0.3s; margin-top: 10px; }
+        .text-input:focus { border-color: var(--gold); box-shadow: 0 0 15px rgba(245, 158, 11, 0.1); }
+
+        /* IMAGES */
+        .section-img { width: 100%; height: 250px; object-fit: cover; border-radius: 15px; margin-bottom: 25px; border: 1px solid var(--card-bg); }
+
+        .visible { display: block !important; }
+        .hidden { display: none !important; }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            .hero { padding: 80px 20px 40px; }
+            .card-body { padding: 25px; }
+            .options-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="hero">
+    <div class="hero-badge">Academic Excellence · ASPIRE 2026</div>
+    <h1>English Language Elite</h1>
+    <p>Comprehensive Term 2 Assessment covering Units 7, 8 & 9. Test your knowledge across all 12 modules with our royal interactive platform.</p>
+</div>
+
+<div class="progress-sticky">
+    <div class="progress-container">
+        <div class="bar-info">
+            <span>Module Completion</span>
+            <span id="pctText">0%</span>
+        </div>
+        <div class="bar-outer"><div class="bar-inner" id="progressFill"></div></div>
+    </div>
+</div>
+
+<div class="container" id="masterContainer">
+    <!-- Content Injected via Script -->
+</div>
+
+<script>
+const assessmentData = [
+    // --- WEEK 1 ---
+    {
+        week: "Week 1", unit: "Unit 7: The Daily Beat", header: "Fundamental Vocabulary & Grammar",
+        image: "https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?auto=format&fit=crop&q=80&w=1000",
+        mcqs: [
+            {q: "Always .... others' opinions, even if they're different from yours.", o: ["ignore", "criticize", "respect", "change"], a: 2, c: "respect"},
+            {q: "I admire Hassan's ...; he always arrives on time.", o: ["resilience", "routine", "difference", "punctuality"], a: 3, c: "punctuality"},
+            {q: "Good teachers .... their students to work hard and succeed.", o: ["motivate", "stand", "differ", "dismiss"], a: 0, c: "motivate"},
+            {q: "Asmaa follows a fixed .... that helps her stay organized.", o: ["honesty", "difference", "routine", "variety"], a: 2, c: "routine"},
+            {q: "Mona .... her friend Nada a short time ago.", o: ["meets", "met", "is meeting", "has met"], a: 1, c: "met (Past Simple - a short time ago)"},
+            {q: "Those beautiful paintings .... in an auction last month.", o: ["sell", "sold", "were sold", "have sold"], a: 2, c: "were sold (Passive Voice)"}
+        ],
+        extras: [
+            {q: "Fatma prefers to keep a/an .... schedule so she never forgets tasks.", o: ["organized", "messy", "late", "busy"], a: 0, c: "organized"},
+            {q: "Adham maintains a .... diet to stay healthy.", o: ["strict", "balanced", "simple", "heavy"], a: 1, c: "balanced"}
+        ]
+    },
+    // --- WEEK 2 ---
+    {
+        week: "Week 2", unit: "Unit 7: Culture & Heritage", header: "Reading & Advanced Definitions",
+        image: "https://images.unsplash.com/photo-1512418490979-92798ccc13b0?auto=format&fit=crop&q=80&w=1000",
+        passage: "Ali was cleaning his grandfather's old room when he found a dusty notebook hidden inside a wooden drawer. Its pages were yellow, and the handwriting was neat but faded. Curious, Ali began to read. The notebook was a diary written during his grandfather's youth, describing dreams, failures, and moments of courage. His grandfather had worked long hours while studying at night, refusing to give up despite many setbacks. Ali understood that success did not come easily and that patience was essential.",
+        mcqs: [
+            {q: "Where did Ali find the notebook?", o: ["In a box", "In a drawer", "Under the bed", "On a shelf"], a: 1, c: "In a drawer"},
+            {q: "The notebook was mainly about grandfather's ....", o: ["work and travels", "family and friends", "youth and struggles", "dreams and wishes"], a: 2, c: "youth and struggles"},
+            {q: "The word 'setbacks' means ....", o: ["successes", "problems", "surprises", "lessons"], a: 1, c: "problems"},
+            {q: ".... means making you feel fresh, cool, or full of energy again.", o: ["Tiring", "Refreshing", "Boring", "Heavy"], a: 1, c: "Refreshing"},
+            {q: ".... means objects made or used long ago and often found in museums.", o: ["Artifacts", "Routine", "Customs", "Gifts"], a: 0, c: "Artifacts"}
+        ],
+        writing: [
+            {q: "He bowed politely when he met his teacher. (Synonyms of 'bow')", a: "lean, bend"},
+            {q: "Regular exercise improves your fitness. (Antonyms of 'fitness')", a: "weakness, unfitness"}
+        ]
+    },
+    // --- WEEK 3 ---
+    {
+        week: "Week 3", unit: "Unit 8: Building Bridges", header: "The Old Man and the Sea Analysis",
+        image: "https://images.unsplash.com/photo-1502472545319-338275376189?auto=format&fit=crop&q=80&w=1000",
+        mcqs: [
+            {q: "To .... is to get something you need, especially through effort.", o: ["lose", "obtain", "give", "find"], a: 1, c: "obtain"},
+            {q: "Learning different languages helps people build .... between cultures.", o: ["walls", "roads", "bridges", "fences"], a: 2, c: "bridges"},
+            {q: "Playing games at school helps to .... cooperation among students.", o: ["stop", "create", "prevent", "hide"], a: 1, c: "create"},
+            {q: "Surgeons .... usually see small things by the naked eye.", o: ["can", "should", "must", "don't"], a: 3, c: "don't"}
+        ],
+        literature: [
+            {q: "Why do the villagers no longer laugh at Santiago?", a: "Because they respect his courage and hard work after seeing the giant skeleton."},
+            {q: "What does carrying the mast symbolize?", a: "It symbolizes his suffering and his strength (like a cross)."},
+            {q: "Why did Santiago talk about future plans despite being tired?", a: "Because he still had hope and wanted to fish again with Manolin."}
+        ]
+    },
+    // --- WEEK 4 ---
+    {
+        week: "Week 4", unit: "Unit 8: Communication", header: "Translation & Digital Usage",
+        image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&q=80&w=1000",
+        mcqs: [
+            {q: "Technology allows us to .... information instantly at a click.", o: ["access", "hide", "lose", "forget"], a: 0, c: "access"},
+            {q: "The tone of a blog post should be conversational and ....", o: ["angry", "cold", "friendly", "strict"], a: 2, c: "friendly"},
+            {q: ".... means a body movement used to express meaning.", o: ["Sound", "Gesture", "Word", "Look"], a: 1, c: "Gesture"}
+        ],
+        translation: [
+            {q: "Egypt has always been known as the 'Birthplace of Civilization' because of its rich history. (Choose Arabic)", o: ["لقد عُرفت مصر دائماً بأنها مهد الحضارة بسبب تاريخها الطويل والغني", "كانت مصر معروفة في الماضي بالحضارة لأن تاريخها طويل", "تشتهر مصر مهد الحضارة عبر العصور", "تاريخ مصر غني ومصر هي مهد الحضارة"], a: 0, c: "Correct Translation"},
+            {q: "أثبت الأطباء أن الذين لا يدخنون على الإطلاق يعيشون حياة أطول وأكثر صحة. (Choose English)", o: ["Doctors suggest that non-smokers have health.", "Doctors have proved that those who don't smoke at all live a longer and healthier life.", "Smoking is bad for those who want a long life.", "It is proved by doctors that smoking is bad for health."], a: 1, c: "Correct Translation"}
+        ]
+    },
+    // --- WEEK 5 ---
+    {
+        week: "Week 5", unit: "Unit 9: Building Future", header: "Economic Curiosity & Values",
+        image: "https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&q=80&w=1000",
+        passage: "Wealth and Poverty went to a merchant and asked him to judge which of them was more beautiful. The merchant thought calmly and said: 'Wealth is beautiful when you are coming, and Poverty is beautiful when you are going away.'",
+        mcqs: [
+            {q: "The word 'visitors' in the text refers to ....", o: ["Merchant", "Wealth and Poverty", "Judge", "People"], a: 1, c: "Wealth and Poverty"},
+            {q: "What is the moral of the text?", o: ["Money is best", "Poverty is good", "Solve problems by calm thinking", "Don't talk to strangers"], a: 2, c: "Solve situations by calm thinking"},
+            {q: ".... is the first step to discovery.", o: ["Laziness", "Curiosity", "Fear", "Sleep"], a: 1, c: "Curiosity"}
+        ]
+    },
+    // --- WEEK 6 ---
+    {
+        week: "Week 6", unit: "Unit 9: Final Skills", header: "Aerospace, AI & Present Perfect",
+        image: "https://images.unsplash.com/photo-1517976487492-5750f3195933?auto=format&fit=crop&q=80&w=1000",
+        mcqs: [
+            {q: "Engineers in the space industry work with advanced .... systems.", o: ["satellite", "digital", "aerospace", "mechanical"], a: 2, c: "aerospace"},
+            {q: "A .... can complete repetitive tasks automatically in factories.", o: ["person", "robot", "child", "animal"], a: 1, c: "robot"},
+            {q: "People make a .... when they guess what will happen in the future.", o: ["prediction", "mistake", "promise", "bet"], a: 0, c: "prediction"},
+            {q: "A .... salary ensures workers are paid fairly for their efforts.", o: ["low", "bad", "decent", "high"], a: 2, c: "decent"},
+            {q: "Asmaa .... Aswan recently.", o: ["visited", "has visited", "visit", "visits"], a: 1, c: "has visited (Present Perfect - recently)"},
+            {q: "Once I .... the meeting, I will go to the club.", o: ["will finish", "finished", "have finished", "finishing"], a: 2, c: "have finished (Time clause - Present Perfect)"}
+        ]
+    },
+    // --- SENTENCE REWRITING ---
+    {
+        week: "Final Section", unit: "All Modules", header: "Sentence Rewriting & Transformation",
+        image: "https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&q=80&w=1000",
+        rewrite: [
+            {q: "Ali goes to the office twice a week. (How often)", a: "How often does Ali go to the office?"},
+            {q: "I did my homework then I went out. (before)", a: "I did my homework before I went out."},
+            {q: "Mona cleaned the room yesterday. (by Mona)", a: "The room was cleaned yesterday by Mona."},
+            {q: "He no longer eats junk food. (used to)", a: "He used to eat junk food."},
+            {q: "Mo Salah has played for Liverpool since 2017. (for)", a: "Mo Salah has played for Liverpool for [calculate] years."}
+        ]
+    }
+];
+
+const container = document.getElementById('masterContainer');
+
+function renderQuiz() {
+    assessmentData.forEach((section, sIdx) => {
+        const breakDiv = document.createElement('div');
+        breakDiv.className = 'section-break';
+        breakDiv.innerHTML = `${section.week} | ${section.unit}`;
+        container.appendChild(breakDiv);
+
+        const card = document.createElement('div');
+        card.className = 'card';
+        
+        const cardHeader = document.createElement('div');
+        cardHeader.className = 'card-header';
+        cardHeader.innerHTML = `<span>${section.header}</span> <span style="font-size: 0.7rem; color: var(--gold)">PART ${sIdx + 1}</span>`;
+        card.appendChild(cardHeader);
+
+        const body = document.createElement('div');
+        body.className = 'card-body';
+
+        // Image
+        if(section.image) {
+            const img = document.createElement('img');
+            img.src = section.image;
+            img.className = 'section-img';
+            img.alt = section.week;
+            body.appendChild(img);
+        }
+
+        // Passage
+        if(section.passage) {
+            const pass = document.createElement('div');
+            pass.className = 'passage-box';
+            pass.innerText = section.passage;
+            body.appendChild(pass);
+        }
+
+        // Questions
+        const renderQList = (list, prefix) => {
+            list.forEach((q, qIdx) => {
+                const box = document.createElement('div');
+                box.className = 'question-box';
+                box.innerHTML = `
+                    <div class="q-text">
+                        <span class="q-num">${qIdx + 1}.</span>
+                        <span>${q.q}</span>
+                    </div>
+                `;
+
+                if(q.o) { // MCQ
+                    const grid = document.createElement('div');
+                    grid.className = 'options-grid';
+                    q.o.forEach((opt, oIdx) => {
+                        const label = document.createElement('label');
+                        label.className = 'option';
+                        label.innerHTML = `<input type="radio" name="s${sIdx}${prefix}${qIdx}" value="${oIdx}" onchange="updateProgress()"> ${opt}`;
+                        grid.appendChild(label);
+                    });
+                    box.appendChild(grid);
+
+                    const reveal = document.createElement('div');
+                    reveal.className = 'reveal-box';
+                    reveal.id = `s${sIdx}${prefix}${qIdx}Ans`;
+                    reveal.innerHTML = `<strong>Correct Logic:</strong> ${q.c}`;
+                    box.appendChild(reveal);
+
+                    const btn = document.createElement('button');
+                    btn.className = 'btn btn-gold';
+                    btn.innerText = 'Verify Answer';
+                    btn.onclick = () => checkMCQ(sIdx, prefix, qIdx, q.a);
+                    box.appendChild(btn);
+                } else { // Writing / Translation Text
+                    const input = document.createElement('input');
+                    input.type = "text";
+                    input.className = "text-input";
+                    input.placeholder = "Enter your answer here...";
+                    input.oninput = updateProgress;
+                    box.appendChild(input);
+
+                    const reveal = document.createElement('div');
+                    reveal.className = 'reveal-box';
+                    reveal.id = `s${sIdx}${prefix}${qIdx}Ans`;
+                    reveal.innerHTML = `<strong>Reference Key:</strong> ${q.a}`;
+                    box.appendChild(reveal);
+
+                    const btn = document.createElement('button');
+                    btn.className = 'btn btn-outline';
+                    btn.innerText = 'Check Model Answer';
+                    btn.onclick = () => document.getElementById(`s${sIdx}${prefix}${qIdx}Ans`).classList.toggle('visible');
+                    box.appendChild(btn);
+                }
+                body.appendChild(box);
+            });
+        };
+
+        if(section.mcqs) renderQList(section.mcqs, 'm');
+        if(section.extras) renderQList(section.extras, 'e');
+        if(section.writing) renderQList(section.writing, 'w');
+        if(section.translation) renderQList(section.translation, 't');
+        if(section.literature) renderQList(section.literature, 'l');
+        if(section.rewrite) renderQList(section.rewrite, 'r');
+
+        card.appendChild(body);
+        container.appendChild(card);
+    });
+}
+
+function checkMCQ(sIdx, prefix, qIdx, correctIdx) {
+    const name = `s${sIdx}${prefix}${qIdx}`;
+    const radios = document.getElementsByName(name);
+    let anyChecked = false;
+
+    radios.forEach(r => {
+        r.parentElement.classList.remove('correct', 'wrong');
+        if(parseInt(r.value) === correctIdx) {
+            r.parentElement.classList.add('correct');
+        } else if(r.checked) {
+            r.parentElement.classList.add('wrong');
+        }
+        if(r.checked) anyChecked = true;
+    });
+
+    if(anyChecked) {
+        document.getElementById(`${name}Ans`).classList.add('visible');
+    }
+}
+
+function updateProgress() {
+    let total = 0;
+    assessmentData.forEach(s => {
+        if(s.mcqs) total += s.mcqs.length;
+        if(s.extras) total += s.extras.length;
+        if(s.writing) total += s.writing.length;
+        if(s.translation) total += s.translation.length;
+        if(s.literature) total += s.literature.length;
+        if(s.rewrite) total += s.rewrite.length;
+    });
+
+    const radioChecked = document.querySelectorAll('input[type="radio"]:checked').length;
+    const textFilled = Array.from(document.querySelectorAll('.text-input')).filter(i => i.value.trim().length > 0).length;
+    
+    const pct = Math.round(((radioChecked + textFilled) / total) * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('pctText').innerText = pct + '%';
+}
+
+// Initial Render
+renderQuiz();
+</script>
+
+</body>
+</html>
